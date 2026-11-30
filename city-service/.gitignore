@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Test output
+coverage/
+
+# Local settings and secrets. Only the example file is committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Editor and operating system files
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>City service console</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1>City service</h1>
+        <p class="muted">Cities in the USA and Canada</p>
+      </div>
+      <span id="health" class="badge">Checking…</span>
+    </header>
+
+    <main>
+      <nav class="pages" aria-label="Parts of the service">
+        <button type="button" data-page="cities">1. Manage cities</button>
+        <button type="button" data-page="suggestions">2. Suggestions</button>
+        <button type="button" data-page="popular">3. Popularity</button>
+      </nav>
+
+      <section class="card key-card" data-panel="cities">
+        <label for="api-key">Admin API key</label>
+        <input
+          id="api-key"
+          type="password"
+          autocomplete="off"
+          placeholder="Needed to add, edit, delete and restore"
+        />
+        <p class="muted">
+          Kept in this browser tab only. Searching works without it.
+        </p>
+      </section>
+
+      <section class="card" data-panel="cities">
+        <div class="toolbar">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" data-view="active">Cities</button>
+            <button type="button" role="tab" data-view="deleted">
+              Deleted
+            </button>
+          </div>
+          <input
+            id="search"
+            type="search"
+            maxlength="200"
+            placeholder="Search by the start of a name, e.g. victor"
+            aria-label="Search cities"
+          />
+          <button type="button" id="add" class="primary">Add city</button>
+        </div>
+
+        <p id="message" class="message" role="status" hidden></p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Region</th>
+                <th>Country</th>
+                <th class="number">Population</th>
+                <th class="number">Latitude</th>
+                <th class="number">Longitude</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <span id="range" class="muted"></span>
+          <button type="button" id="previous">Previous</button>
+          <button type="button" id="next">Next</button>
+        </div>
+      </section>
+
+      <section class="card" data-panel="suggestions" hidden>
+        <h2>Autocomplete</h2>
+        <p class="muted">
+          Public, no key needed. Only cities with more than 5,000 residents that
+          are not deleted. Send a location to favour nearby cities.
+        </p>
+        <div class="toolbar">
+          <input
+            id="q"
+            type="search"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Type a city name, e.g. Victor"
+            aria-label="Search term"
+          />
+        </div>
+        <div class="toolbar">
+          <select id="place" aria-label="Preset location">
+            <option value="">No location</option>
+            <option value="49.24966,-123.11934">Near Vancouver</option>
+            <option value="43.70011,-79.4163">Near Toronto</option>
+            <option value="29.76328,-95.36327">Near Houston</option>
+            <option value="40.71427,-74.00597">Near New York</option>
+            <option value="custom" disabled>Custom location</option>
+          </select>
+          <input
+            id="latitude"
+            inputmode="decimal"
+            placeholder="latitude"
+            aria-label="Latitude"
+          />
+          <input
+            id="longitude"
+            inputmode="decimal"
+            placeholder="longitude"
+            aria-label="Longitude"
+          />
+        </div>
+        <p id="suggest-url" class="muted url"></p>
+        <p id="suggest-message" class="message error" role="alert" hidden></p>
+        <ol id="results" class="results" aria-live="polite"></ol>
+      </section>
+
+      <section class="card" data-panel="popular" hidden>
+        <div class="heading">
+          <h2>Most suggested cities</h2>
+          <button type="button" id="refresh">Refresh</button>
+        </div>
+        <p class="muted">
+          A city is counted each time it appears in a suggestions response.
+          Counts are saved in batches, about once a second.
+        </p>
+        <p id="popular-message" class="message error" role="alert" hidden></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="number">Rank</th>
+                <th>Name</th>
+                <th class="number">Times suggested</th>
+              </tr>
+            </thead>
+            <tbody id="popular-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>API activity</h2>
+        <p class="muted">
+          Every request this page sends, newest first. Open one to see the
+          response.
+        </p>
+        <div id="log"></div>
+      </section>
+    </main>
+
+    <dialog id="editor">
+      <form id="city-form" novalidate>
+        <h2 id="editor-title">Add city</h2>
+        <label>Name <input name="name" maxlength="200" /></label>
+        <div class="grid">
+          <label>
+            Country
+            <select name="country">
+              <option value="CA">Canada (CA)</option>
+              <option value="US">USA (US)</option>
+            </select>
+          </label>
+          <label>
+            Province or state (optional)
+            <input name="region" maxlength="2" placeholder="BC" />
+          </label>
+          <label>Latitude <input name="latitude" inputmode="decimal" /></label>
+          <label>
+            Longitude <input name="longitude" inputmode="decimal" />
+          </label>
+          <label>
+            Population <input name="population" inputmode="numeric" />
+          </label>
+        </div>
+        <p id="form-error" class="message error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" data-close>Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="confirm">
+      <h2>Delete permanently?</h2>
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button type="button" data-close>Cancel</button>
+        <button type="button" id="confirm-delete" class="danger">
+          Delete permanently
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>
