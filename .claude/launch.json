@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "city-service", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "city-service", "run", "start:prod"], "port": 3100 }
+  ]
+}
